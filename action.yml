@@ -1,0 +1,79 @@
+name: "Event Schema Breaking-Change Gate"
+description: "Offline Kafka, Avro, Protobuf & AsyncAPI wire-compatibility and breaking-change gate. Zero deps, zero egress, SARIF 2.1.0."
+author: "DataDock Labs"
+
+branding:
+  icon: git-pull-request
+  color: purple
+
+inputs:
+  path:
+    description: "Directory to scan relative to workspace root (or absolute path)."
+    required: false
+    default: "."
+  base-dir:
+    description: "Base schema directory for directory diff mode. Mutually exclusive with base-ref."
+    required: false
+    default: ""
+  base-ref:
+    description: "Base git ref or commit SHA for PR diff mode. Leave empty to auto-detect on pull_request events or run static scan."
+    required: false
+    default: ""
+  head-ref:
+    description: "Head git ref or commit SHA for PR diff mode. Defaults to HEAD when base-ref is set."
+    required: false
+    default: ""
+  compatibility:
+    description: "Schema Registry compatibility mode for diff checks: 'BACKWARD', 'FORWARD', or 'FULL'."
+    required: false
+    default: "BACKWARD"
+  fail-on:
+    description: "Failure threshold: 'error', 'warning', or 'none'."
+    required: false
+    default: "error"
+  strict:
+    description: "Fail on warnings as well as errors ('true' or 'false')."
+    required: false
+    default: "false"
+  config:
+    description: "Optional path to a .datadock-policy.json configuration file."
+    required: false
+    default: ""
+  disable-rules:
+    description: "Comma-separated list of rule IDs to disable (e.g. 'EVT-011,EVT-013')."
+    required: false
+    default: ""
+  sarif-file:
+    description: "Optional output path for SARIF 2.1.0 report (e.g. 'results.sarif')."
+    required: false
+    default: ""
+  csv-file:
+    description: "Optional output path for RFC 4180 CSV findings report."
+    required: false
+    default: ""
+  json-file:
+    description: "Optional output path for deterministic SHA-256 JSON report envelope."
+    required: false
+    default: ""
+  write-summary:
+    description: "Write a Markdown summary table and SHA-256 digest to GITHUB_STEP_SUMMARY ('true' or 'false')."
+    required: false
+    default: "true"
+
+outputs:
+  status:
+    description: "Gate result status: 'pass' or 'fail'."
+  breaking-changes:
+    description: "Total count of breaking-change evolution diff findings (EVT-004/005/009/010/012)."
+  errors:
+    description: "Total count of error-level findings."
+  warnings:
+    description: "Total count of warning-level findings."
+  total:
+    description: "Total count of findings across all severities."
+  sarif-file:
+    description: "Path to the generated SARIF 2.1.0 report file, if written."
+
+runs:
+  using: "node24"
+  main: "bin/action-entry.mjs"
